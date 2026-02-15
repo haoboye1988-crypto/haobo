@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>字幕翻译器 - 实时中文字幕 | Subtitle Translator</title>
+    <meta name="description" content="看剧无障碍！支持 Max、YouTube、Netflix 等主流视频网站的实时中文字幕翻译。学习外语神器！">
+    <meta name="keywords" content="字幕翻译,中文字幕,看美剧,Netflix翻译,YouTube翻译,学习英语">
+    <meta property="og:title" content="字幕翻译器 - 实时中文字幕">
+    <meta property="og:description" content="看剧无障碍！实时中文字幕翻译">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="/og-image.png">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --dark: #0f172a;
+            --darker: #020617;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --gray-light: #94a3b8;
+            --gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            --gradient-hover: linear-gradient(135deg, #818cf8 0%, #a78bfa 100%);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', sans-serif;
+            background: var(--dark);
+            color: #fff;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+        
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        
+        .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #fff;
+        }
+        
+        .logo-icon {
+            width: 38px;
+            height: 38px;
+            background: var(--gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        
+        nav {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+        
+        nav a {
+            color: var(--gray-light);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        nav a:hover {
+            color: #fff;
+        }
+        
+        .nav-cta {
+            background: var(--gradient);
+            color: #fff !important;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        
+        .nav-cta:hover {
+            background: var(--gradient-hover);
+            transform: translateY(-1px);
+        }
+        
+        /* Hero */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 140px 24px 100px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background: 
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.25) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 60%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse 50% 30% at 20% 80%, rgba(16, 185, 129, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        
+        .hero-grid {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, black 30%, transparent 70%);
+            pointer-events: none;
+        }
+        
+        .hero-content {
+            max-width: 900px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 50px;
+            font-size: 14px;
+            color: #a5b4fc;
+            margin-bottom: 32px;
+            font-weight: 500;
+        }
+        
+        .badge-dot {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        h1 {
+            font-size: clamp(36px, 7vw, 64px);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 24px;
+            letter-spacing: -0.02em;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #fff 0%, #c4b5fd 50%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hero-subtitle {
+            font-size: clamp(16px, 2.5vw, 20px);
+            color: var(--gray-light);
+            margin-bottom: 40px;
+            max-width: 640px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.7;
+        }
+        
+        .cta-group {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 48px;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 36px;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            border: none;
+        }
+        
+        .btn-primary {
+            background: var(--gradient);
+            color: #fff;
+            box-shadow: 0 8px 32px rgba(99, 102, 241, 0.35);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 16px 48px rgba(99, 102, 241, 0.45);
+        }
+        
+        .btn-secondary {
+            background: rgba(255,255,255,0.06);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.12);
+            border-color: rgba(255,255,255,0.25);
+        }
+        
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 48px;
+            flex-wrap: wrap;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #fff;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: var(--gray);
+            margin-top: 4px;
+        }
+        
+        /* Features */
+        .features {
+            padding: 120px 0;
+            position: relative;
+        }
+        
+        .section-header {
+            text-align: center;
+            margin-bottom: 64px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .section-label {
+            display: inline-block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 16px;
+        }
+        
+        .section-header h2 {
+            font-size: clamp(28px, 5vw, 44px);
+            font-weight: 700;
+            margin-bottom: 16px;
+            letter-spacing: -0.02em;
+        }
+        
+        .section-header p {
+            color: var(--gray-light);
+            font-size: 18px;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+        }
+        
+        .feature-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            padding: 36px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .feature-card:hover {
+            background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%);
+            border-color: rgba(99, 102, 241, 0.3);
+            transform: translateY(-6px);
+            box-shadow: 0 24px 48px rgba(0,0,0,0.3);
+        }
+        
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(139, 92, 246, 0.1) 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 24px;
+        }
+        
+        .feature-card h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        
+        .feature-card p {
+            color: var(--gray-light);
+            font-size: 15px;
+            line-height: 1.7;
+        }
+        
+        /* Platforms */
+        .platforms {
+            padding: 100px 0;
+            background: linear-gradient(180deg, transparent 0%, rgba(255,255,255,0.02) 50%, transparent 100%);
+        }
+        
+        .platforms-grid {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 32px;
+            flex-wrap: wrap;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .platform-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 24px 40px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .platform-card:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: rgba(99, 102, 241, 0.3);
+            transform: scale(1.05);
+        }
+        
+        .platform-icon {
+            font-size: 28px;
+        }
+        
+        /* How it works */
+        .how-it-works {
+            padding: 120px 0;
+        }
+        
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 32px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .step {
+            text-align: center;
+            padding: 32px;
+            position: relative;
+        }
+        
+        .step-number {
+            width: 56px;
+            height: 56px;
+            background: var(--gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 700;
+            margin: 0 auto 24px;
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
+        }
+        
+        .step h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        
+        .step p {
+            color: var(--gray-light);
+            font-size: 15px;
+        }
+        
+        /* CTA */
+        .cta-section {
+            padding: 120px 0;
+            text-align: center;
+            position: relative;
+        }
+        
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 60% 50% at 50% 100%, rgba(99, 102, 241, 0.2) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        
+        .cta-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .cta-section h2 {
+            font-size: clamp(32px, 6vw, 52px);
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        
+        .cta-section p {
+            color: var(--gray-light);
+            font-size: 18px;
+            margin-bottom: 40px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .platform-tags {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 28px;
+            flex-wrap: wrap;
+        }
+        
+        .platform-tag {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--gray);
+        }
+        
+        .platform-tag.active {
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+        }
+        
+        /* Footer */
+        footer {
+            padding: 48px 0;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            text-align: center;
+        }
+        
+        .footer-content {
+            color: var(--gray);
+            font-size: 14px;
+        }
+        
+        .footer-content a {
+            color: var(--primary);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-content a:hover {
+            color: #a5b4fc;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            nav { display: none; }
+            
+            .hero { padding: 120px 20px 80px; }
+            
+            .hero-stats {
+                gap: 32px;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .platforms-grid {
+                gap: 16px;
+            }
+            
+            .platform-card {
+                padding: 20px 28px;
+                font-size: 16px;
+            }
+            
+            .cta-group {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 280px;
+                justify-content: center;
+            }
+        }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate {
+            animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            opacity: 0;
+        }
+        
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <a href="/" class="logo">
+                <div class="logo-icon">🧠</div>
+                <span>字幕翻译器</span>
+            </a>
+            <nav>
+                <a href="#features">功能特点</a>
+                <a href="#platforms">支持平台</a>
+                <a href="#how-it-works">使用说明</a>
+                <a href="#download" class="nav-cta">立即下载</a>
+            </nav>
+        </div>
+    </header>
+    
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-grid"></div>
+        <div class="hero-content">
+            <div class="badge animate delay-1">
+                <span class="badge-dot"></span>
+                看剧无障碍，学习外语神器
+            </div>
+            <h1 class="animate delay-2">
+                实时字幕翻译<br>
+                <span class="gradient-text">让世界没有语言障碍</span>
+            </h1>
+            <p class="hero-subtitle animate delay-3">
+                支持 Max、YouTube、Netflix、Amazon Prime Video 等主流视频平台。
+                开启英文字幕，自动显示精准中文翻译。双语对照，看剧学习两不误。
+            </p>
+            <div class="cta-group animate delay-4">
+                <a href="#download" class="btn btn-primary">
+                    <span>⬇️</span> 立即下载
+                </a>
+                <a href="#how-it-works" class="btn btn-secondary">
+                    了解更多
+                </a>
+            </div>
+            <div class="hero-stats animate delay-4">
+                <div class="stat">
+                    <div class="stat-value">4+</div>
+                    <div class="stat-label">支持平台</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">免费</div>
+                    <div class="stat-label">无需付费</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">即时</div>
+                    <div class="stat-label">实时翻译</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section class="features" id="features">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">核心功能</span>
+                <h2>为什么选择字幕翻译器？</h2>
+                <p>专为看剧爱好者和小语种学习者设计的智能翻译工具</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>实时翻译</h3>
+                    <p>智能检测字幕变化，字幕出现即翻译。无需等待，观看流畅体验。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌐</div>
+                    <h3>多平台支持</h3>
+                    <p>完美支持 Max (HBO)、YouTube、Netflix、Amazon Prime Video 等主流平台。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📚</div>
+                    <h3>双语显示</h3>
+                    <p>原文+译文同步显示。看剧娱乐的同时，轻松学习地道英语表达。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h3>安全可靠</h3>
+                    <p>本地翻译，无需联网上传数据。保护隐私，不收集任何个人信息。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💾</div>
+                    <h3>智能缓存</h3>
+                    <p>自动缓存翻译结果。相同内容再次出现时瞬间显示，无需重复翻译。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3>精准识别</h3>
+                    <p>智能识别真正的字幕区域，精准过滤页面其他文字，只翻译你想看的内容。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section class="platforms" id="platforms">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">支持平台</span>
+                <h2>覆盖主流视频网站</h2>
+                <p>持续更新中，更多平台即将支持...</p>
+            </div>
+            <div class="platforms-grid">
+                <div class="platform-card">
+                    <span class="platform-icon">📺</span>
+                    <span>Max (HBO)</span>
+                </div>
+                <div class="platform-card">
+                    <span class="platform-icon">🎬</span>
+                    <span>YouTube</span>
+                </div>
+                <div class="platform-card">
+                    <span class="platform-icon">🎥</span>
+                    <span>Netflix</span>
+                </div>
+                <div class="platform-card">
+                    <span class="platform-icon">📡</span>
+                    <span>Prime Video</span>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section class="how-it-works" id="how-it-works">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">使用步骤</span>
+                <h2>简单三步开始使用</h2>
+                <p>无需注册，无需配置，打开即用</p>
+            </div>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>下载安装</h3>
+                    <p>下载 Windows 安装包，双击运行安装程序</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>打开网站</h3>
+                    <p>访问 YouTube、Netflix、Max 等视频网站</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>开启字幕</h3>
+                    <p>在播放器设置中选择英文字幕，中文翻译自动显示</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section class="cta-section" id="download">
+        <div class="container">
+            <div class="cta-content">
+                <h2>立即免费使用</h2>
+                <p>无需注册，无需付费。下载安装即可立即使用，看剧学习两不误。</p>
+                <a href="#" class="btn btn-primary" id="downloadBtn">
+                    <span>⬇️</span> 下载 for Windows
+                </a>
+                <div class="platform-tags">
+                    <span class="platform-tag active">✓ Windows 已支持</span>
+                    <span class="platform-tag">Mac 即将推出</span>
+                    <span class="platform-tag">iOS 即将推出</span>
+                    <span class="platform-tag">Android 即将推出</span>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <p>Made with 🧠 by 阿智 · <a href="#">使用条款</a> · <a href="#">隐私政策</a></p>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        // Platform detection
+        const btn = document.getElementById('downloadBtn');
+        const platform = navigator.platform.toLowerCase();
+        
+        if (platform.includes('mac')) {
+            btn.innerHTML = '<span>⏳</span> Mac 版本即将推出';
+            btn.style.background = '#64748b';
+            btn.style.pointerEvents = 'none';
+        }
+        
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
