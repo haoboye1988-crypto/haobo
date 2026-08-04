@@ -7,11 +7,11 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://command-codex-task-hub.haoboye1988.chatgpt.site"),
-  title: "Command — Codex 任务中心",
+  title: "CCommand — Codex Task Hub",
   description: "以任务而不是对话管理并行 Codex 工作流。",
   icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" },
   openGraph: {
-    title: "Command — Codex 任务中心",
+    title: "CCommand — Codex Task Hub",
     description: "用任务，而不是对话，管理 Codex。",
     images: [{ url: "/og.png", width: 1536, height: 1024, alt: "Command Codex 任务中心" }],
   },
